@@ -5,7 +5,7 @@ lazy val root = (project in file("."))
   .settings(
     name := "scala-pp",
     organization := "af",
-    version := "1.0",
+    version := "2.0",
     startYear := Some(2015),
     scalaVersion := scala3,
     crossScalaVersions := Seq(scala213, scala3),
