@@ -1,7 +1,5 @@
 package af.scalapp
 
-import scala.collection.IterableOnce
-
 /**
   * Utilities for pretty-printing nested collections
   */
@@ -19,25 +17,13 @@ object PrettyPrint {
 
   //
 
-  /**
-    * map and pp
-    * apply m to each element on the first level (e.g. _.size())
-    * @param obj
-    * @param m
-    * @tparam T
-    * @return
-    */
-  def mpp[T](obj: T, m: (T) => String): T = {
-    // todo m andThen pp
-    ???
-  }
-
   def pp[T](obj: T): T = pp(obj, "")
 
   /**
     * Pretty-print the object argument.
     * Multiple arguments are printed as a tuple. ex: pp("myLabel", obj)
-    * @param obj Any object (tuple, or nested collection containing any traversable, array or tuple)
+    * @param obj Any object (tuple, or nested collection containing any traversable, array or tuple).
+    *            Iterators are not expanded, because that would use them up
     * @param labelSeq A slash-separated sequence of labels for each level. If a label ends with #, the label will be followed by the index of the element
     *                 e.g. "aa/bb#/cc"
     * @tparam T object Type, aslo used as return type
@@ -88,37 +74,37 @@ object PrettyPrint {
           sb ++= indent + left + label + nl
           list.zipWithIndex.foreach(a => ppIndent(a._1, sb, depth + 1, a._2))
           sb ++= indent + right + nl
-        case _ => sb ++= indent + label + obj.toString + nl // no brackets for non-traversables
+        case _ => sb ++= indent + label + String.valueOf(obj) + nl // no brackets for non-traversables; obj may be null
       }
     }
 
     // returns (obj, style)
     def inspect(obj: Any): (Any, String) = {
       obj match {
+        case _: Iterator[_] => (obj, "objStyle") // can only be traversed once, so printing the elements would use it up
         case arr: Array[_] => (arr.toList, "seqStyle")
-        case seq: Seq[_] => (seq.toList, "seqStyle") // it could be a Stream, so we call toList to materialize it
-        case set: Set[_] => (set.toList, "setStyle")
-        case map: Map[_, _] => (map.toList, "mapStyle")
-        case trav: IterableOnce[_] => (trav.iterator.toList, "iteratorStyle") // materialize it because we need to access it more than once
-        case p: Product => (p.productIterator.toList, "tupleStyle") // includes all tuples, case classes, Option, Either
+        case seq: collection.Seq[_] => (seq.toList, "seqStyle") // it could be a Stream, so we call toList to materialize it
+        case set: collection.Set[_] => (set.toList, "setStyle")
+        case map: collection.Map[_, _] => (map.toList, "mapStyle")
+        case it: Iterable[_] => (it.toList, "iteratorStyle") // any other collection, e.g. a view
+        case opt: Option[_] => (opt.toList, "iteratorStyle")
+        case p: Product => (p.productIterator.toList, "tupleStyle") // includes all tuples, case classes, Either
         case coll: CollectionLike[_] => (coll.asList(), "seqStyle") // any other object
         case _ => (obj, "objStyle") // any other object
       }
     }
 
     def isOneLiner(list: List[Any]): Boolean = {
-      !list.exists(isNonEmptyTraversableLike) // with no subCollections, it's compact, regardless of size
+      !list.exists(isCollection) // with no subCollections, it's compact, regardless of size
       //      list.map(inspect).map(_._2).sum < 10
     }
 
-    // return true if you want these types treated as collections (i.e. displayed one element per line)
-    def isNonEmptyTraversableLike(obj: Any): Boolean = {
+    // true for anything that inspect() breaks down into elements; must not consume or materialize obj
+    def isCollection(obj: Any): Boolean = {
       obj match {
-        case trav: IterableOnce[_] if trav.iterator.size > 1 => true
-        case arr: Array[_] if arr.length > 1 => true
-        case _: Product => true // includes all tuples, case classes, Option, Either
-        case _: AnyRef => false // AnyRef is not a traversable
-        case _ => false // AnyVal is not traversable  BUT, may contain traversable members...todo?
+        case _: Iterator[_] => false
+        case _: Array[_] | _: Iterable[_] | _: Product | _: CollectionLike[_] => true
+        case _ => false
       }
     }
 

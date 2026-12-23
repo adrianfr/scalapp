@@ -40,20 +40,14 @@ trait CollectionLike[A] {
     assert(counts.length == 3)
     counts.foreach(a => assert(a.forall(_.isDigit)))
     val intCounts = counts.map(_.toInt)
-    var (headCount, randCount, tailCount) = (intCounts(0), intCounts(1), intCounts(2))
+    val (headCount, randCount, tailCount) = (intCounts(0), intCounts(1), intCounts(2))
     val list = asList()
     val len = list.length
-    if (len <= headCount + randCount + tailCount) {
-      headCount += randCount + tailCount
-      randCount = 0
+    if (len <= headCount + randCount + tailCount)
+      list
+    else {
+      val middle = list.slice(headCount, len - tailCount)
+      list.take(headCount) ::: Random.shuffle(middle).take(randCount) ::: list.takeRight(tailCount)
     }
-
-    val head = list.take(headCount)
-    if (randCount > 0) {
-      val random = Random.shuffle(list.slice(headCount, len - tailCount)).take(randCount)
-      val tail = list.drop(len - tailCount)
-      head ::: random ::: tail
-    } else
-      head
   }
 }
