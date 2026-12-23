@@ -8,11 +8,11 @@ import org.junit.Test
 class PrettyPrintTest {
 
   @Test
-  def testAll() {
+  def testAll(): Unit = {
 
     "=== simple objects".pp
     42.pp("scala Int")
-    new Integer(22).pp("java Integer")
+    Integer.valueOf(22).pp("java Integer")
     (5, "aa", 2.2).pp("Heterogeneous Tuple")
     (5, "aa", 2.2).pp
 
@@ -20,7 +20,7 @@ class PrettyPrintTest {
     "=== simple lists".pp
     Nil.pp("Nil")
     List().pp("Empty List")
-    Array().pp("Empty Array")
+    Array[Int]().pp("Empty Array")
     List(1, 2, 3, 4).pp("x1#//")
     List(1, "s2", 3, 4).pp("x2")
 
@@ -32,8 +32,8 @@ class PrettyPrintTest {
 
 
     "=== iterators".pp
-    List(1, 2, 3, 4).toIterator.pp
-    List(1, 2, 3, 4).toIterator.toSeq.pp("stream") // this has a Stream type
+    List(1, 2, 3, 4).iterator.pp
+    List(1, 2, 3, 4).iterator.toSeq.pp("stream") // this has a Stream type
     //    Stream.from(1).pp   // this does not stop. take a sample by default
 
 

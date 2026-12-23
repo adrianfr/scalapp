@@ -19,6 +19,7 @@ notes/
 # Mac
 .DS_Store
 
-# Maven
+# sbt
 log/
 target/
+.bsp/

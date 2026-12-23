@@ -1,6 +1,6 @@
 package af.scalapp
 
-import scala.collection.GenTraversableOnce
+import scala.collection.IterableOnce
 
 /**
   * Utilities for pretty-printing nested collections
@@ -99,14 +99,14 @@ object PrettyPrint {
         case seq: Seq[_] => (seq.toList, "seqStyle") // it could be a Stream, so we call toList to materialize it
         case set: Set[_] => (set.toList, "setStyle")
         case map: Map[_, _] => (map.toList, "mapStyle")
-        case trav: GenTraversableOnce[_] => (trav.toList, "iteratorStyle") // materialize it because we need to access it more than once
+        case trav: IterableOnce[_] => (trav.iterator.toList, "iteratorStyle") // materialize it because we need to access it more than once
         case p: Product => (p.productIterator.toList, "tupleStyle") // includes all tuples, case classes, Option, Either
         case coll: CollectionLike[_] => (coll.asList(), "seqStyle") // any other object
         case _ => (obj, "objStyle") // any other object
       }
     }
 
-    def isOneLiner(list: List[_]): Boolean = {
+    def isOneLiner(list: List[Any]): Boolean = {
       !list.exists(isNonEmptyTraversableLike) // with no subCollections, it's compact, regardless of size
       //      list.map(inspect).map(_._2).sum < 10
     }
@@ -114,7 +114,7 @@ object PrettyPrint {
     // return true if you want these types treated as collections (i.e. displayed one element per line)
     def isNonEmptyTraversableLike(obj: Any): Boolean = {
       obj match {
-        case trav: GenTraversableOnce[_] if trav.size > 1 => true
+        case trav: IterableOnce[_] if trav.iterator.size > 1 => true
         case arr: Array[_] if arr.length > 1 => true
         case _: Product => true // includes all tuples, case classes, Option, Either
         case _: AnyRef => false // AnyRef is not a traversable

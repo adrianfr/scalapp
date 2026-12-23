@@ -9,11 +9,15 @@ git clone https://github.com/adrianfr/scalapp.git
 
 cd scalapp
 
-mvn package
+Requires JDK 17+ and [sbt](https://www.scala-sbt.org/). Builds for Scala 2.13 and Scala 3.
 
 ```
-scala -cp target/scalapp-1.0-SNAPSHOT.jar
+sbt +test      # test on both Scala versions
+sbt +package   # build both jars
+sbt console    # REPL with scalapp on the classpath
+```
 
+```
 scala> import af.scalapp._
 import af.scalapp._
 
